@@ -1,0 +1,5 @@
+{
+  "_说明": "把本文件复制为 quant_config.json 并按本机情况填写；留 null 的项会在运行时自动探测。通常无需手工填写，运行 python scripts/quant_config.py --init 即可自动生成。",
+  "quant_bin": null,
+  "quant_root": null
+}
