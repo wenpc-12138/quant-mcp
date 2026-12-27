@@ -6,11 +6,19 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12", "3.13"]
+        include:
+          # Python 3.9 is not available on ubuntu-latest (26.04) toolcache;
+          # keep coverage for the minimum supported version on 22.04.
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.12"
+            os: ubuntu-latest
+          - python-version: "3.13"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,4 +33,20 @@ jobs:
           scripts tests
 
       - name: Unit tests
-        run: python -m unittest discover -s tests -v
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee unittest.log
+
+      - name: Publish unit test output on failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f unittest.log ]; then
+            {
+              echo "## Unit test output (Python ${{ matrix.python-version }})"
+              echo '```text'
+              tail -n 300 unittest.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
