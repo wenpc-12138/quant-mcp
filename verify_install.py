@@ -94,13 +94,12 @@ def main() -> int:
         return 0
     finally:
         try:
-            proc.stdin.close()
-        except Exception:
-            pass
-        try:
+            # communicate() 会自行关闭 stdin 并读取剩余输出；先手动 close() 再
+            # communicate() 在部分 Python 版本（如 3.9/3.12.16）会抛 ValueError。
             proc.communicate(timeout=10)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.communicate()
 
 
 if __name__ == "__main__":

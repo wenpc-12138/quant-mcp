@@ -160,13 +160,12 @@ class ServerProtocolTests(unittest.TestCase):
             self.assertEqual(unknown["error"]["code"], -32602)
         finally:
             try:
-                proc.stdin.close()
-            except Exception:  # noqa: BLE001
-                pass
-            try:
+                # 由 communicate() 自行关闭 stdin；先 close 再 communicate 在
+                # Python 3.9/3.12.16 会报 ValueError: I/O operation on closed file。
                 proc.communicate(timeout=10)
             except subprocess.TimeoutExpired:
                 proc.kill()
+                proc.communicate()
 
 
 if __name__ == "__main__":
