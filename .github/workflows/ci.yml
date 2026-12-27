@@ -49,4 +49,7 @@ jobs:
               tail -n 300 unittest.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            # 也写一条检查注解（带失败输出尾部），未登录也能在检查结果里看到原因。
+            tail -n 80 unittest.log | sed 's/%/%25/g; s/\r//g' \
+              | awk 'BEGIN { printf "::error::" } { printf "%%0A%s", $0 } END { print "" }'
           fi
